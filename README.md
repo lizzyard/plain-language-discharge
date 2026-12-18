@@ -1,29 +1,80 @@
-# Problem: Patients are sent home with instructions they can't understand, additionally poor health literacy is linked to readmissions and medication mistakes
+# Plain-language Discharge 
 
-# Day 1: Observations 
-# technical: The abstract of a Cochrane review, written by researchers for other experts like doctors and scientists. It assumes you know medical and statistical terms
-# plain: the plain-language summary of the same review, but written for the general public and patients. It explains the same findings in simple words, without assuming medical background 
+A medical text simplifier that rewrites technical health information in plain language and **flags any critical facts lost in the process**, such  as doses, warning signs and effect sizes. 
 
+> **Status: ** In progess. Day 1 (readability baselin) complete. Next: LLM-based simplification, then a faithfulness checker and web demo. 
 
-# The first pair I observed was a technical with a grade level of 10.2 and a plain with a grade level of 18.8. 
+> **Disclaimer:** This is a research and portfolio project, not a medical tool. Its output is not medical advice.
 
-# The first thing I noticed was the grade dropped by 8.6 levels. I found it odd that the plain text was scored harder than the technical text despite the plain text being easier to read. 
+--
 
-# Why did the technical text score low? It's because it used abbreviations like RR, CI, N, =, 0.73, and 95%. The formula counts each of these as a "word" with little syllables. Those words pull down the average syllables per word, making the text seem simple to the formula. So a problem with this is a reader needs to know what a risk ratio and a confidence interval are to understand the technical text but the formula doesn't know that. 
+## The problem
 
-# Why did the plain text score high? The first sentence is almost 20 words long, the formula punishes long sentences heavily. It implements words like "educational", "programmes", "statistically", "significant", and "intensity". While it does avoid statistics, the formula views it as difficult. 
+Patients are sent home with medical instructions they can't understand, additionally poor health literacy is linked to readmissions and medication mistakes.
 
-# Conclusion
-# 1. The readibility formulas can be easily fooled by numbers and abbreviations
-# 2. Not every human plain summary is actually plain. The pair I picked kept statistically, significant reduction which a patient might not understand. If it was shortened to two to three sentences it would be more helpful. 
-# 3. Observing what got dropped, I saw the plain version left out the study size (38 studies involving 7843 children), the size of the effect(about 27% fewer ER visits), and the drop in unscheduled doctor visits. I think simplifying some of it is reasonable, but "how much it helped" is useful to patients. This will be the kind of loss my faithfulness checker will flag 
+Simplifying text with an LLM is simple. The hard part is checking if the simplified version isn't removing or changing something important. Without anybody noticing, certain text like a dose, a warning sign, or "how much a treatment helped" can completely disappear. This project still simplifies the text but emphasizes on checking the result. 
 
-# checking averages on all pairs not just one
-# found that in 74% of pairs, Flesch-Kincaid rated the human plain summary as harder than the technical abstract. This means that the first example isn't a fluke and shows that this formula is unreliable on this kind of text. 
+## Data 
 
-# for instance row 72 has a technical text with a grade of 4.9 (elementary level) and a plain with a grade level of 18.8. After looking at the abstract it's clear that the technical was graded more simpler because of the amount of abbreviations and numbers in the text. Whereas the plain text uses words like patients sent to a nursing led inpatient unit, which the reader might not know what exactly that is. 
+I first started with the **Cochrane medical simplification dataset** (Devaraj et al., 2021, *Paragraph-level Simplification of Medical Texts*). It pairs each technical review abstract with a plain-language summary written by an expert. Because the pairs are human-written, I can compare my output against them.
 
-# Day 1 baseline 
-# Technical abstracts: grade level - 11.4, reading ease 39.6, words - 348
-# Human plain summaries: grade level - 13.5, reading ease 36.0, words - 214
-# what this means: on average Flesh-Kincaid rates the plain summaries about 2 grades harder than the technical abstracts. Reading ease agrees since lower means harder. Both formulas get it backwards which connects to the 74% finding. Additionally, plain summaries are about 38% shorter and neither versions aren't graded as patient-friendly level (around 6th to 8th grade). 
+| Version | Written for | Style |
+| --- | --- | --- |
+| **Technical** abstract | Doctors and researchers | Assumes medical and statistical knowledge (risk ratios, confidence interval) |
+| **Plain** summary | Patients and the public | Translate findings into everyday language |
+
+This README uses the 480-pair test split. The dataset itself isn't included in this repo; to see it check out the paper's repository to download it. 
+
+---
+
+## Day 1: readability baseline
+
+Before simplifying anything, I measured how readable the existing text is, using Flesch-Kincaid grade level and Flesch reading ease. 
+
+| | FK grade level | Reading ease | Avg. words |
+| --- | --- | --- | --- |
+| Technical abstracts | 11.4 | 39.6 | 348 |
+| Human plain summaries | 13.5 | 36.0 | 214
+
+*Higher grade = harder. Higher reading ease = easier.*
+
+### Key finding: the formula gets it backwards
+
+**In 74% of the pairs (354 of 480), Flesch-Kincaid rated the human plain summary as *harder* to read than the technical abstract**, even though the plain version is clearly easier for a non-expert. On average the formula scores plain summaries about 2 grades harder, and reading ease agrees. 
+
+**Why technical text scores too low:** Flesh-Kincaid only measures sentence length and syllables per word. Statistical notation like 'RR', 'CI', 'N =', '0.73' and '95%' counts as many tiny one-syllable "words", which pulls the average down. One abstract full of odds ratios (row 72) scores **grade 4.9**, an elementary-school level, even though it's unreadable without statistics training.
+
+**Why plain text scores too high:** the human summaries often use long, explanatory sentences. One runs about 60 words, chained together with semicolons. They also use multi-syllable everyday words like "educational" and "intensity". The formula penalizes both of those words, even though the meaning is clear. 
+
+### Other observations
+
+- **Human writers condense.** Plain summaries are about 38% shorter on average. They keep the *direction* of each finding ("fewer emergency visits") but usually drop the numbers.
+- **Some information is lost.** In one asthma-education review, the plain sumary left out of the study sizes (38 studies, 7,843 children), the effect size (about 27% fewer emergency visits), and the reduction is unscheduled doctor visits. Simplifying is reasonable, but *how much a treatment helped* is useful to patients. This is the kind of loss the faithfulness checker will flag. 
+- **Not every "plain" summary is plain.** Some keep jargon like "statistically significant reduction" or "nursing led inpatient unit", and some sentences would be clerer split in two 
+- **Neither version reaches a patient-friendly level.** Patient materials are commonly recommended at about a 6th-8th grade reading level, and both seets average well above that. 
+
+### What this means for the project 
+
+Surface readability formulas are unreliable on medical text, so I can't judge the simplifier with Flesch-Kincaid alone. The evaluation will combine:
+1. Readability measured more robustly (statistics stripped out, plus a vocabulary-based metric such as Dale-Chall)
+2. Comparison against the human-written summaries 
+3. A fact-level **faithfulness check** for dropped or changed information
+
+---
+
+## Roadmap
+- [x] **Week 1, Day 1:** Readability baseline and metric analysis
+- [ ] **Week 1:** LLM simplification pipeline and prompt comparison
+- [ ] **Week 2:** Faithfulness checker (medications, doses, warnings, effect sizes) and its catch rate
+- [ ] **Week 3:** API + web demo, deployed
+
+## How to run
+
+'''bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate macOS\Linux: source .venv/bin/activate
+pip install pandas text stat
+
+python day1_readability.py <path>/test.source <path>/test.target
+python explore.py
+'''
