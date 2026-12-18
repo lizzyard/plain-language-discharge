@@ -2,7 +2,7 @@
 
 A medical text simplifier that rewrites technical health information in plain language and **flags any critical facts lost in the process**, such  as doses, warning signs and effect sizes. 
 
-> **Status:** In progess. Day 1 (readability baseline) complete. Next: LLM-based simplification, then a faithfulness checker and web demo. 
+> **Status:** In progress. Day 1 (readability baseline) complete. Next: LLM-based simplification, then a faithfulness checker and web demo. 
 
 > **Disclaimer:** This is a research and portfolio project, not a medical tool. Its output is not medical advice.
 
@@ -42,16 +42,16 @@ Before simplifying anything, I measured how readable the existing text is, using
 
 **In 74% of the pairs (354 of 480), Flesch-Kincaid rated the human plain summary as *harder* to read than the technical abstract**, even though the plain version is clearly easier for a non-expert. On average the formula scores plain summaries about 2 grades harder, and reading ease agrees. 
 
-**Why technical text scores too low:** Flesh-Kincaid only measures sentence length and syllables per word. Statistical notation like 'RR', 'CI', 'N =', '0.73' and '95%' counts as many tiny one-syllable "words", which pulls the average down. One abstract full of odds ratios (row 72) scores **grade 4.9**, an elementary-school level, even though it's unreadable without statistics training.
+**Why technical text scores too low:** Flesch-Kincaid only measures sentence length and syllables per word. Statistical notation like 'RR', 'CI', 'N =', '0.73' and '95%' counts as many tiny one-syllable "words", which pulls the average down. One abstract full of odds ratios (row 72) scores **grade 4.9**, an elementary-school level, even though it's unreadable without statistics training.
 
 **Why plain text scores too high:** the human summaries often use long, explanatory sentences. One runs about 60 words, chained together with semicolons. They also use multi-syllable everyday words like "educational" and "intensity". The formula penalizes both of those words, even though the meaning is clear. 
 
 ### Other observations
 
 - **Human writers condense:** Plain summaries are about 38% shorter on average. They keep the *direction* of each finding ("fewer emergency visits") but usually drop the numbers.
-- **Some information is lost:** In one asthma-education review, the plain sumary left out the study sizes (38 studies, 7,843 children), the effect size (about 27% fewer emergency visits), and the reduction in unscheduled doctor visits. Simplifying can be necessary but patients knowing *how much a treatment helped* is more useful. This is the kind of loss the faithfulness checker will flag. 
-- **Not every "plain" summary is plain:** Some keep jargon like "statistically significant reduction" or "nursing led inpatient unit", and some sentences would be clearer split in two 
-- **Neither version reaches a patient-friendly level:** Patient materials are commonly recommended at about a 6th-8th grade reading level, and both seets average well above that. 
+- **Some information is lost:** In one asthma-education review, the plain summary left out the study size (38 studies, 7,843 children), the effect size (about 27% fewer emergency visits), and the reduction in unscheduled doctor visits. Simplifying can be necessary but patients knowing *how much a treatment helped* is more useful. This is the kind of loss the faithfulness checker will flag. 
+- **Not every "plain" summary is plain:** Some keep jargon like "statistically significant reduction" or "nursing-led inpatient unit", and some sentences would be clearer split in two 
+- **Neither version reaches a patient-friendly level:** Patient materials are commonly recommended at about a 6th-8th grade reading level, and both sets average well above that. 
 
 ### What this means for the project 
 
@@ -72,8 +72,8 @@ Surface readability formulas are unreliable on medical text, so I can't judge th
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate macOS\Linux: source .venv/bin/activate
-pip install pandas text stat
+# Windows: .venv\Scripts\activate macOS/Linux: source .venv/bin/activate
+pip install pandas textstat
 
 python day1_readability.py <path>/test.source <path>/test.target
 python explore.py
