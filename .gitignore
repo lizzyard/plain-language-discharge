@@ -3,3 +3,5 @@ Data/
 data/
 day1_baseline.csv
 __pycache__/
+.env
+day2_outputs.csv
