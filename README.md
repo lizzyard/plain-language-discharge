@@ -2,17 +2,17 @@
 
 A medical text simplifier that rewrites technical health information in plain language and **flags any critical facts lost in the process**, such  as doses, warning signs and effect sizes. 
 
-> **Status: ** In progess. Day 1 (readability baselin) complete. Next: LLM-based simplification, then a faithfulness checker and web demo. 
+> **Status:** In progess. Day 1 (readability baseline) complete. Next: LLM-based simplification, then a faithfulness checker and web demo. 
 
 > **Disclaimer:** This is a research and portfolio project, not a medical tool. Its output is not medical advice.
 
---
+---
 
 ## The problem
 
 Patients are sent home with medical instructions they can't understand, additionally poor health literacy is linked to readmissions and medication mistakes.
 
-Simplifying text with an LLM is simple. The hard part is checking if the simplified version isn't removing or changing something important. Without anybody noticing, certain text like a dose, a warning sign, or "how much a treatment helped" can completely disappear. This project still simplifies the text but emphasizes on checking the result. 
+Simplifying text with an LLM is simple. The hard part is checking if the simplified version isn't removing words or changing the original meaning. For instance, without anybody noticing, certain text like a dose, a warning sign, or "how much a treatment helped" can completely disappear. This project still simplifies the text but emphasizes on checking the result. 
 
 ## Data 
 
@@ -48,10 +48,10 @@ Before simplifying anything, I measured how readable the existing text is, using
 
 ### Other observations
 
-- **Human writers condense.** Plain summaries are about 38% shorter on average. They keep the *direction* of each finding ("fewer emergency visits") but usually drop the numbers.
-- **Some information is lost.** In one asthma-education review, the plain sumary left out of the study sizes (38 studies, 7,843 children), the effect size (about 27% fewer emergency visits), and the reduction is unscheduled doctor visits. Simplifying is reasonable, but *how much a treatment helped* is useful to patients. This is the kind of loss the faithfulness checker will flag. 
-- **Not every "plain" summary is plain.** Some keep jargon like "statistically significant reduction" or "nursing led inpatient unit", and some sentences would be clerer split in two 
-- **Neither version reaches a patient-friendly level.** Patient materials are commonly recommended at about a 6th-8th grade reading level, and both seets average well above that. 
+- **Human writers condense:** Plain summaries are about 38% shorter on average. They keep the *direction* of each finding ("fewer emergency visits") but usually drop the numbers.
+- **Some information is lost:** In one asthma-education review, the plain sumary left out the study sizes (38 studies, 7,843 children), the effect size (about 27% fewer emergency visits), and the reduction in unscheduled doctor visits. Simplifying can be necessary but patients knowing *how much a treatment helped* is more useful. This is the kind of loss the faithfulness checker will flag. 
+- **Not every "plain" summary is plain:** Some keep jargon like "statistically significant reduction" or "nursing led inpatient unit", and some sentences would be clearer split in two 
+- **Neither version reaches a patient-friendly level:** Patient materials are commonly recommended at about a 6th-8th grade reading level, and both seets average well above that. 
 
 ### What this means for the project 
 
@@ -70,11 +70,11 @@ Surface readability formulas are unreliable on medical text, so I can't judge th
 
 ## How to run
 
-'''bash
+```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate macOS\Linux: source .venv/bin/activate
 pip install pandas text stat
 
 python day1_readability.py <path>/test.source <path>/test.target
 python explore.py
-'''
+```
