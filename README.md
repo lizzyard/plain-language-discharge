@@ -82,6 +82,21 @@ The sample is small, so these numbers are a first look rather than a conclusion.
 
 These become the targets for prompt v2, which I'll compare against v1 on the same examples. 
 
+## Day 3: Evaluation on 50 validation examples 
+
+| | FK grade | Avg. words | Sari |
+| --- | --- | --- | --- |
+| Technical abstracts | 12.4 | 366 | - |
+| Human plain summaries | 14.1 2-4 | (reference)
+| Copy source unchanged | 12.4 | 366 | 41.7 |
+| **Model (prompt v1)** | **7.7** | **218** | **38.9** |
+
+0 of 50 outputs failed after raising the token limit and adding a retry
+
+**Finding: SARI ranks copying the source above the model.** The model's output is about 4.7 grade levels easier and similar in length to the human summaries, yet scores lower on SARI than leaving the text unchanged. Likely reasons: copying receives full credit on SARI's deletion component; SARI rewards exact word overlap with a single human reference, so valid paraphrases are penalized; and the metric was designed for sentence-level simplification with multiple references, not single-reference paragraphs.
+
+Together with the Day 1 Flesch-Kincaid result, this suggests standard automatic metrics are unreliable for medical text simplification, so this project evaluates whether key facts are preserved.
+
 ### Evaluation plan
 
 Surface readability formulas are unreliable on medical text, so I can't judge the simplifier with Flesch-Kincaid alone. The evaluation will combine:
