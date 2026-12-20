@@ -31,7 +31,7 @@ Return only the rewritten summary, with no title or preamble."""
 def simplify(text):
     response = client.messages.create(
         model=MODEL,
-        max_tokens=1500,
+        max_tokens=4000,
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": text}],
     )
