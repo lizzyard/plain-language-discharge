@@ -97,6 +97,9 @@ These become the targets for prompt v2, which I'll compare against v1 on the sam
 
 Together with the Day 1 Flesch-Kincaid result, this suggests standard automatic metrics are unreliable for medical text simplification, so this project evaluates whether key facts are preserved.
 
+## Day 4: manually annotate 15 examples
+**Manual audit (15 validation outputs).** 13/15 were rated easy to read, 5/15 were fully faithful to the original (technical text). Idx 2 changed a finding's meaning, idx 3 dropped a key fact, and the rest had small issues like late context, dropped odds ratios, miscalibrated certainty. 
+
 ### Evaluation plan
 
 Surface readability formulas are unreliable on medical text, so I can't judge the simplifier with Flesch-Kincaid alone. The evaluation will combine:
@@ -134,4 +137,5 @@ Then run:
 python day1_readability.py <path>/test.source <path>/test.target
 python explore.py
 python simplify.py <path>/test.source <path>/test.target 5
+python evaluate_v1.py <path>/val.source <path>/val.target 50
 ```
