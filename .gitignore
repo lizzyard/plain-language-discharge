@@ -6,3 +6,4 @@ __pycache__/
 .env
 day2_outputs.csv
 outputs/
+annotations/

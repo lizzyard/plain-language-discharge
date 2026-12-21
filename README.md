@@ -26,7 +26,6 @@ I first started with the **Cochrane medical simplification dataset** (Devaraj et
 This README uses the 480-pair test split. The dataset itself isn't included in this repo; you can download it from the paper's repository. 
 
 ---
-
 ## Day 1: readability baseline
 
 Before simplifying anything, I measured how readable the existing text is, using Flesch-Kincaid grade level and Flesch reading ease. 
@@ -46,7 +45,7 @@ Before simplifying anything, I measured how readable the existing text is, using
 
 **Why plain text scores too high:** the human summaries often use long, explanatory sentences. One runs about 60 words, chained together with semicolons. They also use multi-syllable everyday words like "educational" and "intensity". The formula penalizes both, even though the meaning is clear. 
 
-### Othe observations
+### Other observations
 
 - **Human writers condense:** Plain summaries are about 38% shorter on average. They keep the *direction* of each finding ("fewer emergency visits") but usually drop the numbers.
 - **Some information is lost:** In one asthma-education review, the plain summary left out the study size (38 studies, 7,843 children), the effect size (about 27% fewer emergency visits), and the reduction in unscheduled doctor visits. Some simplification is reasonable, but *how much a treatment helped* is useful to patients. This is the kind of loss the faithfulness checker will flag. 
@@ -54,7 +53,6 @@ Before simplifying anything, I measured how readable the existing text is, using
 - **Neither version reaches a patient-friendly level:** Patient materials are commonly recommended at about a 6th-8th grade reading level, and both sets average well above that. 
 
 ---
-
 ## Day 2: First LLM simplification (prompt v1)
 
 I wrote a `simplify()` function that sends each technical abstract to Claude Haiku with a system prompt based on the Day 1 findings:
@@ -82,6 +80,7 @@ The sample is small, so these numbers are a first look rather than a conclusion.
 
 These become the targets for prompt v2, which I'll compare against v1 on the same examples. 
 
+---
 ## Day 3: Evaluation on 50 validation examples 
 
 | | FK grade | Avg. words | Sari |
@@ -97,9 +96,13 @@ These become the targets for prompt v2, which I'll compare against v1 on the sam
 
 Together with the Day 1 Flesch-Kincaid result, this suggests standard automatic metrics are unreliable for medical text simplification, so this project evaluates whether key facts are preserved.
 
+---
 ## Day 4: manually annotate 15 examples
-**Manual audit (15 validation outputs).** 13/15 were rated easy to read, 5/15 were fully faithful to the original (technical text). Idx 2 changed a finding's meaning, idx 3 dropped a key fact, and the rest had small issues like late context, dropped odds ratios, miscalibrated certainty. 
+**Manual audit (15 validation outputs):** 13/15 were rated easy to read, 5/15 were fully faithful to the original (technical text). Idx 2 changed a finding's meaning, idx 3 dropped a key fact, and the rest had small issues like late context, dropped odds ratios, miscalibrated certainty. 
 
+**Prompt v2 (audit-driven fixes):** On the same 15 validation outputs, fully faithful summaries rose from 5/15 to 10/15, and dropped key facts fell from 6 to 0. The cost was longer, slightly harder output (218 → 278 words, grade 7.7 → 8.5). Two meaning changes persisted in both versions; both came from details the source leaves ambiguous or unstated, which prompt rules didn't prevent. This motivates an automated faithfulness check.
+
+---
 ### Evaluation plan
 
 Surface readability formulas are unreliable on medical text, so I can't judge the simplifier with Flesch-Kincaid alone. The evaluation will combine:
@@ -108,11 +111,11 @@ Surface readability formulas are unreliable on medical text, so I can't judge th
 3. A fact-level **faithfulness check** for dropped or changed information
 
 ---
-
 ## Roadmap
+
 - [x] **Week 1, Day 1:** Readability baseline and metric analysis
 - [X] **Week 1, Day 2:** LLM simplification (prompt v1) on a first sample
-- [ ] **Week 1:** Larger evaluation (SARI) and prompt comparison
+- [X] **Week 1:** Larger evaluation (SARI) and prompt comparison
 - [ ] **Week 2:** Faithfulness checker (medications, doses, warnings, effect sizes) and its catch rate
 - [ ] **Week 3:** API + web demo, deployed
 
