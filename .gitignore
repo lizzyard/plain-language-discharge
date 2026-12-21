@@ -7,3 +7,4 @@ __pycache__/
 day2_outputs.csv
 outputs/
 annotations/
+.DS_Store

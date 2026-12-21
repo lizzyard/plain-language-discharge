@@ -140,5 +140,5 @@ Then run:
 python day1_readability.py <path>/test.source <path>/test.target
 python explore.py
 python simplify.py <path>/test.source <path>/test.target 5
-python evaluate_v1.py <path>/val.source <path>/val.target 50
+python run_eval.py <path>/val.source <path>/val.target <amount of examples> <version (v1 or v2)>
 ```
